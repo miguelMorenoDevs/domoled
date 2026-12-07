@@ -105,6 +105,8 @@ node android-app/deploy.mjs uninstall         # uninstalls the app, then restore
 | Profile badge, account list | No                                     | Yes                                                |
 | Offline (Pi unreachable)    | Idle scene with a small "offline" pill | Error card: "Cannot reach the LED server."         |
 
+The app keeps the screen on while it is in front, so the dream only starts when the app is not in front (Home or another app). Once it starts, it pauses playback as described below.
+
 ## Release
 
 `.github/workflows/firetv-release.yml` is manual only. Run it from the Actions tab or with:
