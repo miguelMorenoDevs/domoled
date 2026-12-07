@@ -38,7 +38,8 @@ class LedActivity : Activity() {
         // No insets controller here: on API 30 getInsetsController() touches the DecorView, which
         // does not exist yet, and throws. The fullscreen theme plus this flag is enough on a TV.
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        if (passive) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Window-scoped: released when the app leaves the front, so the dream can start after that.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val url = if (passive) "$SCENE_URL?passive=1" else SCENE_URL
         val view = createSceneWebView(this, url) {
