@@ -24,30 +24,24 @@ pub extern "system" fn Java_com_domo_led_Librespot_nativeVersion<'local>(
     }
 }
 
-/// Returns null when the session is up, or the reason it could not start. The token is never
-/// logged or returned.
+/// Returns null when the session is up, or the reason it could not start.
 #[no_mangle]
 pub extern "system" fn Java_com_domo_led_Librespot_nativeStart<'local>(
     mut env: JNIEnv<'local>,
     _this: JObject<'local>,
-    access_token: JString<'local>,
     device_name: JString<'local>,
-    client_id: JString<'local>,
+    tmp_dir: JString<'local>,
 ) -> jstring {
     let result = (|| -> Result<(), String> {
-        let token: String = env
-            .get_string(&access_token)
-            .map_err(|error| error.to_string())?
-            .into();
         let name: String = env
             .get_string(&device_name)
             .map_err(|error| error.to_string())?
             .into();
-        let client: String = env
-            .get_string(&client_id)
+        let tmp_dir: String = env
+            .get_string(&tmp_dir)
             .map_err(|error| error.to_string())?
             .into();
-        connect::start(&token, &name, &client)
+        connect::start(&name, &tmp_dir)
     })();
     match result {
         Ok(()) => std::ptr::null_mut(),
@@ -55,6 +49,21 @@ pub extern "system" fn Java_com_domo_led_Librespot_nativeStart<'local>(
             Ok(value) => value.into_raw(),
             Err(_) => std::ptr::null_mut(),
         },
+    }
+}
+
+/// Null when playback is fine, otherwise the reason it stopped.
+#[no_mangle]
+pub extern "system" fn Java_com_domo_led_Librespot_nativeFailure<'local>(
+    mut env: JNIEnv<'local>,
+    _this: JObject<'local>,
+) -> jstring {
+    match connect::failure() {
+        Some(reason) => match env.new_string(reason) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        None => std::ptr::null_mut(),
     }
 }
 

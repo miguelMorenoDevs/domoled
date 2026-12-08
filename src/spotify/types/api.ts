@@ -46,24 +46,6 @@ export interface StoredUsers {
   active_user: string | null;
 }
 
-/** `data/tv-credentials.json`: keymaster refresh tokens keyed by Spotify user id. */
-export interface TvCredential {
-  refresh_token: string;
-}
-
-export type StoredTvCredentials = Record<string, TvCredential>;
-
-/** One entry of `data/tv-credentials.json`, or the whole `data/tv-credentials.pending.json`. */
-export function isTvCredential(value: unknown): value is TvCredential {
-  return isRecord(value) && typeof value["refresh_token"] === "string";
-}
-
-export function isStoredTvCredentials(
-  value: unknown,
-): value is StoredTvCredentials {
-  return isRecord(value) && Object.values(value).every(isTvCredential);
-}
-
 export interface TokenResponse {
   access_token: string;
   refresh_token?: string;
@@ -71,16 +53,6 @@ export interface TokenResponse {
   expires_in?: number;
   /** Space-separated scopes Spotify actually granted. */
   scope?: string;
-}
-
-/** `GET /spotify/stream-token`: a short-lived access token for the active user's Connect session. */
-export interface StreamToken {
-  userId: string;
-  accessToken: string;
-  /** Epoch milliseconds. */
-  expiresAt: number;
-  /** The keymaster client id the token was minted with; the native session uses it as its SessionConfig client id. */
-  clientId: string;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

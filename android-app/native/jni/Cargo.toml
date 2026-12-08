@@ -19,7 +19,11 @@ librespot-core = { version = "=0.8.0", default-features = false, features = [
   "rustls-tls-webpki-roots",
 ] }
 librespot-connect = { version = "=0.8.0", default-features = false }
+librespot-discovery = { version = "=0.8.0", default-features = false, features = [
+  "with-libmdns",
+] }
 librespot-playback = { version = "=0.8.0", default-features = false }
+futures-util = "0.3"
 # librespot 0.8.0's build script breaks when a fresh resolution picks a newer vergen-lib
 # patch; these pins match the versions in its own Cargo.lock.
 vergen = { version = "=9.0.6", default-features = false }
