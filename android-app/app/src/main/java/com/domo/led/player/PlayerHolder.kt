@@ -53,14 +53,14 @@ object PlayerHolder {
     private fun start(context: Context) {
         if (connect != null) return
         val observer = listener ?: return
-        connect = SpotifyConnect.fromAssets(context.assets, object : SpotifyConnect.Listener {
+        connect = SpotifyConnect.create(context, object : SpotifyConnect.Listener {
             override fun onFailure(message: String) = observer.onFailure(message)
 
             override fun onConnected() {
                 sessionUp(context)
                 observer.onConnected()
             }
-        })?.also { it.start() }
+        }).also { it.start() }
     }
 
     private fun stop(context: Context) {
