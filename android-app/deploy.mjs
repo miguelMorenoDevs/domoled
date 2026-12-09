@@ -9,6 +9,7 @@ const packageName = "com.domo.led";
 const dreamComponent = "com.domo.led/.dream.LedDreamService";
 const stockScreensaver =
   "com.amazon.ftv.screensaver/.app.services.ScreensaverService";
+const stockScreensaverPackage = "com.amazon.ftv.screensaver";
 const debugDir = path.join(appDir, "app", "build", "outputs", "apk", "debug");
 
 function host() {
@@ -129,10 +130,31 @@ function screensaver() {
   put("secure", "screensaver_components", dreamComponent);
   put("secure", "screensaver_default_component", dreamComponent);
   put("secure", "screensaver_enabled", "1");
+  put("system", "screen_off_timeout", "60000");
+  // Disable the stock dream so the Amazon screensaver can never take over.
+  adb("disable stock screensaver", [
+    "-s",
+    host(),
+    "shell",
+    "pm",
+    "disable-user",
+    "--user",
+    "0",
+    stockScreensaverPackage,
+  ]);
+  console.log(`disabled ${stockScreensaverPackage}`);
 }
 
 function restore() {
   connect();
+  adb("enable stock screensaver", [
+    "-s",
+    host(),
+    "shell",
+    "pm",
+    "enable",
+    stockScreensaverPackage,
+  ]);
   put("secure", "screensaver_components", stockScreensaver);
   put("secure", "screensaver_default_component", stockScreensaver);
   // Deleting the key restores the platform default screen-off timeout.

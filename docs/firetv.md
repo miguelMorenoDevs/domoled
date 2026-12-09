@@ -73,7 +73,7 @@ node android-app/deploy.mjs screensaver       # sets the dream and prints each v
 
 `install` takes an APK path as an optional argument. `connect` uses port 5555 unless `TV_HOST` includes a port.
 
-`screensaver` writes `screensaver_components`, `screensaver_default_component` and `screensaver_enabled` in the secure settings, then reads each one back and fails if the device kept the old value.
+`screensaver` writes `screensaver_components`, `screensaver_default_component` and `screensaver_enabled` in the secure settings, then reads each one back and fails if the device kept the old value. It also sets `screen_off_timeout` to 1 minute and disables `com.amazon.ftv.screensaver`, so the dream starts after a minute idle and the Amazon screensaver cannot take over.
 
 ## Verify
 
@@ -87,7 +87,7 @@ node android-app/deploy.mjs screensaver       # sets the dream and prints each v
    The scene should fill the screen with no launcher and no bars.
 
 3. Check the state with `adb -s "$TV_HOST" shell dumpsys power | grep mWakefulness`. It reads `Dreaming` while the dream is up.
-4. Let the stick sit idle (the screen-off timeout) and confirm the dream starts and not the Amazon ambient screensaver.
+4. Let the stick sit idle (1 minute) and confirm the dream starts and not the Amazon ambient screensaver.
 
 ## Roll back to the Amazon screensaver
 
@@ -96,7 +96,7 @@ node android-app/deploy.mjs restore           # puts the Amazon screensaver back
 node android-app/deploy.mjs uninstall         # uninstalls the app, then restores
 ```
 
-`restore` sets `screensaver_components` and `screensaver_default_component` back to the Amazon service and deletes the `screen_off_timeout` override, so the platform default applies again.
+`restore` re-enables `com.amazon.ftv.screensaver`, sets `screensaver_components` and `screensaver_default_component` back to the Amazon service and deletes the `screen_off_timeout` override, so the platform default applies again.
 
 ## Modes at a glance
 
@@ -151,8 +151,8 @@ The install job runs on a self-hosted runner labelled `firetv`. The runner's ADB
 
 These are the Fire OS 8.1 behaviours found on the device (Fire OS 8.1.8, Android 11, API 30).
 
-- **The screensaver setting is silently ignored.** The write succeeds but the value does not change. The `screensaver` command reads each value back and fails when it differs. Run `am force-stop com.amazon.ftv.screensaver`, then `screensaver` again, then test the idle transition.
-- **The Amazon ambient screensaver takes precedence.** On idle the stock screensaver can still start instead of the dream. Force-stop it as above and re-check. The scripts do not change the ambient setting.
+- **The screensaver setting is silently ignored.** The write succeeds but the value does not change. The `screensaver` command reads each value back and fails when it differs. Run `screensaver` again, then test the idle transition.
+- **The Amazon ambient screensaver takes precedence.** On idle the stock screensaver can still start instead of the dream. Check with `adb shell pm list packages -d`; `com.amazon.ftv.screensaver` must be listed. If it is not, run `screensaver` again, which disables it, and re-check. A Fire OS update can re-enable it.
 - **The idle transition never happens.** `stay_on_while_plugged_in` keeps the stick awake, so the dream never starts. Check with `adb shell settings get global stay_on_while_plugged_in`; it must be `0`. Turn off the stick's "Stay awake" option if it is not.
 - **A manual test does not start the dream.** Use the force-start command in Verify; it does not wait for the screen-off timeout.
 - **Install fails with a signature mismatch.** An older build was signed with another key. Run `node android-app/deploy.mjs uninstall`, then install again.
